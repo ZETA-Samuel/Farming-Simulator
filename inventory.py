@@ -1,7 +1,7 @@
 class Inventory:
 
     def __init__(self):
-        self.coins = 1000
+        self.coins = 100
 
         self.items = {}
 
@@ -22,7 +22,7 @@ class Inventory:
         if self.items[item] == 0:
             del self.items[item]
         return True
-
+ 
     def has_coins(self, amount):
         return isinstance(amount, int) and not isinstance(amount, bool) and amount >= 0 and self.coins >= amount
 
