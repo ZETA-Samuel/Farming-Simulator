@@ -9,6 +9,7 @@ import pygame
 from settings import *
 from level import Level
 from tools import Tools
+from info import Panel
 
 class Game:
     def __init__(self):
@@ -17,6 +18,7 @@ class Game:
         self.clock = pygame.time.Clock()
         self.level = Level()
         self.player = self.level.player
+        self.panel = Panel(self.screen)
 
         self.camera = self.level.all_sprites
 
@@ -32,15 +34,18 @@ class Game:
                 if event.type == pygame.KEYDOWN:
 
                     if event.key == pygame.K_q:
+                        self.tools.selected_tool = 'axe'
                         self.tools.use_tool()
-                        self.selected_tool = 'axe'
 
                     if event.key == pygame.K_e:
                         self.tools.selected_tool = 'hoe'
                         self.tools.use_tool()
                             
-                    if event.key == pygame.K_w:
+                    if event.key == pygame.K_w or event.key == pygame.K_a or event.key == pygame.K_s or event.key == pygame.K_d:
                         self.tools.is_using = False
+
+                    if event.key == pygame.K_z:
+                        self.panel.show()
 
                 self.level.input(event)
 
@@ -48,6 +53,8 @@ class Game:
             self.level.run(dt)
             self.tools.update(dt)
             self.tools.draw(self.screen,self.camera.offset)
+            self.panel.update()
+            self.panel.draw()
             pygame.display.flip()
             await asyncio.sleep(0)
 

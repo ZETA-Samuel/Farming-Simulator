@@ -60,6 +60,7 @@ class Tools:
         if not self.is_using:
             self.is_using = True
             self.frame_index = 0
+            self.image = self.animations[self.selected_tool][self.frame_status][0]
 
     def animate(self,dt):
 
