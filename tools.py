@@ -6,11 +6,18 @@ from support import *
 
 class Tools:
 
-    def __init__(self):
+    def __init__(self,player,camera):
+
+        self.player = player
+        self.camera = camera
+
         self.frame_index = 0
+        self.frame_speed = 8
         self.frame_status = 'down'
 
         self.selected_tool = 'axe'
+        self.frame_status = 'left'
+
         self.is_using = False
 
         self.animations = {
@@ -20,21 +27,23 @@ class Tools:
                 'left': [],
                 # 'right': [],
             },
-            # 'hoe': {
+            'hoe': {
             #     'up': [],
             #     'down': [],
-            #     'left': [],
+                'left': [],
             #     'right': []
-            # }
+            }
         }
 
         self.import_assets()
 
         self.image = self.animations['axe']['left'][0]
+        self.rect = self.image.get_rect()
 
         self.direction = pygame.math.Vector2() # later import from player
 
     def import_assets(self):
+
         for tool in self.animations:
             for direction in self.animations[tool]:
                 full_path = f"animation/tools/{tool}/{direction}"
@@ -46,38 +55,52 @@ class Tools:
 
                 self.animations[tool][direction] = frames
 
+    def use_tool(self):
+
+        if not self.is_using:
+            self.is_using = True
+            self.frame_index = 0
 
     def animate(self,dt):
 
-        if self.is_using:
-            # frames = self.animations[self.selected_tool][self.frame_status]
 
-            keys = pygame.key.get_pressed()
+        if not self.is_using:
+            return
+        
+        frames = self.animations[self.selected_tool][self.frame_status]
 
-            if keys[pygame.K_UP]:
-                self.frame_status = 'up'
+        self.frame_index += self.frame_speed * dt
 
-            elif keys[pygame.K_DOWN]:
-                self.frame_status = 'down'
+        if self.frame_index > len(frames):
+            self.frame_index = 0
+            self.is_using = False
+            return
 
-            if keys[pygame.K_LEFT]:
-                self.frame_status = 'left'
-
-            elif keys[pygame.K_RIGHT]:
-                self.frame_status = 'right'
-
-            if keys[pygame.K_q]:
-                animation = self.frame_status
-                self.frame_index += 3 * dt
-
-                if self.frame_index > len(self.animations[self.frame_status]):
-                    self.frame_index = 0
-
-                self.image = self.animations[animation][int(self.frame_index)]
+        self.image = frames[int(self.frame_index)]
 
     def update(self,dt):
         self.animate(dt)
 
+    def draw(self,screen,offset):
+
+        if not self.is_using:
+            return
+
+        # positioning axe relative to the player
+        self.rect.midleft = self.player.rect.midleft
+
+        # camera offset
+        zoom = self.camera.zoom
+        offset = self.camera.offset 
+
+        screen_x = (self.rect.centerx - offset.x) * zoom
+        screen_y = (self.rect.centery - offset.y) * zoom
+
+        scaled_image = pygame.transform.scale(self.image,(round(self.image.get_width() * zoom), round(self.image.get_height() * zoom)))
+
+        scaled_rect = scaled_image.get_rect(center=(round(screen_x),round(screen_y)))
+
+        screen.blit(scaled_image,scaled_rect)
 
         
 
