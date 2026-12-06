@@ -7,6 +7,7 @@ from player import Player
 from camera import CameraGroup
 from inventory import Inventory
 from shop import Shop
+from plants import Plant
 
 SOIL_GID = 448
 
@@ -32,6 +33,9 @@ class Level:
 
         self.farmable = set()
         self.tilled = set()
+        self.plants = {}
+        self.plant_cache = {}
+        self.selected_seed = 'Wheat Seeds'
         self.setup_farmable()
 
         self.setup()
@@ -90,6 +94,48 @@ class Level:
             if gid != 0:
                 self.farmable.add((x,y))
 
+    def plant_seed(self):
+        pos = self.get_target_tile()
+
+        if pos not in self.tilled:
+            return False
+        if pos in self.plants:
+            return False
+        if not self.inventory.remove_item(self.selected_seed):
+            return False
+
+        self.plants[pos] = Plant(self.selected_seed)
+        return True
+
+    def get_plant_image(self, gid):
+        image = self.plant_cache.get(gid)
+        if image is None:
+            mapped = self.tmx_data.map_gid(gid)
+            if not mapped:
+                return None
+            original = self.tmx_data.get_tile_image_by_gid(mapped[0][0])
+            if original is None:
+                return None
+            zoom = self.all_sprites.zoom
+            size = (round(original.get_width() * zoom), round(original.get_height() * zoom))
+            image = pygame.transform.scale(original,size)
+            self.plant_cache[gid] = image
+        return image
+
+    def draw_plants(self):
+        zoom = self.all_sprites.zoom
+        offset = self.all_sprites.offset
+        tw,th = self.tmx_data.tilewidth, self.tmx_data.tileheight
+
+        for (tx,ty),plant in self.plants.items():
+            image = self.get_plant_image(plant.gid)
+            if image is None:
+                continue
+            screen_x = (tx * tw - offset.x) * zoom
+            # align the bottom of the sprite with the bottom of the tile
+            screen_y = ((ty + 1) * th - offset.y) * zoom - image.get_height()
+            self.display_surface.blit(image,(round(screen_x),round(screen_y)))
+
     def till_layer(self, tx, ty):
         if (tx,ty) in self.farmable and (tx,ty) not in self.tilled:
             self.tilled.add((tx,ty))
@@ -130,6 +176,7 @@ class Level:
 
     def hoe(self):
         tx,ty = self.get_target_tile()
+        print("hoe at",(tx,ty), "farmable:",(tx,ty) in self.farmable, "facing:", self.player.status)
         return self.till_layer(tx,ty)
 
     def draw_map(self):
@@ -208,6 +255,13 @@ class Level:
             if event.key == pygame.K_ESCAPE:
                 self.shop_open = False
 
+            if event.key == pygame.K_1:
+                self.selected_seed = 'Wheat Seeds'
+            if event.key == pygame.K_2:
+                self.selected_seed = 'Tomato Seeds'
+            if event.key == pygame.K_f:
+                self.plant_seed()
+
     # def draw_interaction(self):
 
     #     if self.near_shop and not self.shop_open:
@@ -234,7 +288,8 @@ class Level:
         # drawing tiles with camera offset
         self.draw_map()
         self.draw_tilled()
-
+        self.draw_plants()
+        
         self.all_sprites.draw(self.display_surface)
 
         if self.shop_open:

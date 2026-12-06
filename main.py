@@ -45,6 +45,7 @@ class Game:
                         self.tools.use_tool()
 
                     if event.key == pygame.K_e and not self.level.near_shop:
+                        print("E pressed, near_shop:", self.level.near_shop)
                         self.tools.selected_tool = 'hoe'
                         self.tools.use_tool()
                         self.level.hoe()
