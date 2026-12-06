@@ -303,6 +303,9 @@ class Level:
 
         self.check_shop()
 
+        for plant in self.plants.values():
+            plant.update(dt)
+
         if not self.shop_open:
             # updating player
             self.all_sprites.update(dt, self.collision_rects)

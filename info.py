@@ -90,7 +90,7 @@ class Panel:
         pygame.draw.rect(self.screen, (0,0,0), label_rect.inflate(10,4), border_radius=4)
         self.screen.blit(label, label_rect)
 
-    def draw(self):
+    def draw(self,selected=None):
 
         # making the book always be visible
         self.screen.blit(self.book_icon, self.book_rect)
@@ -108,6 +108,10 @@ class Panel:
                     continue
 
                 self.draw_badge(icon,x,y,f"x{quantity}")
+
+                if item == selected:
+                    box = pygame.Rect(x,y, icon.get_width(), icon.get_height()).inflate(10,10)
+                    pygame.draw.rect(self.screen,(255,220,70),box,3,border_radius=6)
                 x += 110
 
             self.draw_badge(self.coin_icon,x,y,str(self.inventory.coins))

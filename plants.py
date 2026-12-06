@@ -5,12 +5,31 @@ CROPS = {
     'Tomato Seeds': {'crop':'Tomato', 'first_id': 7, 'stages': 4},
 }
 
+GROW_TIME = 12
+
 class Plant:
     def __init__(self,seed_name):
         self.seed_name = seed_name
         self.data = CROPS[seed_name]
-        self.stage = 0
+        self.age = 0.0
+
+    @property
+    def stage(self):
+        last = self.data['stages'] - 1
+        return min(last, int(self.age / (GROW_TIME / last)))
+
+    @property
+    def progess(self):
+        return min(1.0,self.age / GROW_TIME)
+
+    @property
+    def grown(self):
+        return self.age >= GROW_TIME
 
     @property
     def gid(self):
         return FIRSTGID + self.data['first_id'] + self.stage
+
+    def update(self,dt):
+        if not self.grown:
+            self.age += dt

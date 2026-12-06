@@ -64,7 +64,7 @@ class Game:
             self.level.run(dt)
             self.tools.update(dt)
             self.tools.draw(self.screen,self.camera.offset)
-            self.panel.draw()
+            self.panel.draw(self.level.selected_seed)
             pygame.display.flip()
             await asyncio.sleep(0)
 
