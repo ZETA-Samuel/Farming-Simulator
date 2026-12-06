@@ -165,6 +165,31 @@ class Level:
             screen_y = (ty * self.tmx_data.tileheight - offset.y) * zoom
             self.display_surface.blit(image, (round(screen_x), round(screen_y)))
 
+    def draw_cursor(self):
+        if self.shop_open:
+            return
+
+        zoom = self.all_sprites.zoom
+        offset = self.all_sprites.offset
+        tw,th = self.tmx_data.tilewidth, self.tmx_data.tileheight
+        tx,ty = self.get_target_tile()
+        if (tx,ty) not in self.farmable:
+            return
+
+        left = round((tx * tw - offset.x) * zoom)
+        top = round((ty * th - offset.y) * zoom)
+        right = round(((tx + 1) * tw - offset.x) * zoom)
+        bottom = round(((ty + 1) * th - offset.y) * zoom)
+        rect = pygame.Rect(left,top,right - left, bottom - top)
+
+        # soft fill
+        fill = pygame.Surface(rect.size, pygame.SRCALPHA)
+        fill.fill((255,255,255,50))
+        self.display_surface.blit(fill, rect.topleft)
+
+        # outline
+        pygame.draw.rect(self.display_surface,(255,255,255), rect,2)
+
     def get_target_tile(self):
         tw,th = self.tmx_data.tilewidth, self.tmx_data.tileheight
         x,y = self.player.hitbox.center
@@ -289,6 +314,7 @@ class Level:
         self.draw_map()
         self.draw_tilled()
         self.draw_plants()
+        self.draw_cursor()
         
         self.all_sprites.draw(self.display_surface)
 
