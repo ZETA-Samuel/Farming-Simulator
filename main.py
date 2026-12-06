@@ -44,9 +44,10 @@ class Game:
                         self.tools.selected_tool = 'axe'
                         self.tools.use_tool()
 
-                    if event.key == pygame.K_e:
+                    if event.key == pygame.K_e and not self.level.near_shop:
                         self.tools.selected_tool = 'hoe'
                         self.tools.use_tool()
+                        self.level.hoe()
                             
                     if event.key == pygame.K_w or event.key == pygame.K_a or event.key == pygame.K_s or event.key == pygame.K_d:
                         self.tools.is_using = False

@@ -8,6 +8,8 @@ from camera import CameraGroup
 from inventory import Inventory
 from shop import Shop
 
+SOIL_GID = 448
+
 
 # from main import dt
 
@@ -28,6 +30,10 @@ class Level:
         self.collision_rects = []
         self.setup_collision()
 
+        self.farmable = set()
+        self.tilled = set()
+        self.setup_farmable()
+
         self.setup()
         self.setup_interactions()
 
@@ -36,6 +42,9 @@ class Level:
 
         self.shop_open = False
         self.near_shop = False
+
+        # for tx,ty in list(self.farmable)[:5]:
+        #     self.till_layer(tx,ty)
 
 
     def setup(self):
@@ -73,6 +82,55 @@ class Level:
                 )
 
                 self.collision_rects.append(rect)
+
+    def setup_farmable(self):
+        layer = self.tmx_data.get_layer_by_name('farmable')
+
+        for x,y,gid in layer:
+            if gid != 0:
+                self.farmable.add((x,y))
+
+    def till_layer(self, tx, ty):
+        if (tx,ty) in self.farmable and (tx,ty) not in self.tilled:
+            self.tilled.add((tx,ty))
+            return True
+        return False
+
+    def draw_tilled(self):
+        zoom = self.all_sprites.zoom
+        offset = self.all_sprites.offset
+
+        image = self.tile_cache.get(SOIL_GID)
+        if image is None:
+            mapped = self.tmx_data.map_gid(SOIL_GID)
+            if not mapped:
+                print("soil GID not found:", SOIL_GID)
+                return
+            original = self.tmx_data.get_tile_image_by_gid(mapped[0][0])
+            if original is None:
+                print("soil image missing")
+                return
+            size = (round(original.get_width() * zoom), round(original.get_height() * zoom))
+            image = pygame.transform.scale(original,size)
+            self.tile_cache[SOIL_GID] = image
+
+        for tx,ty in self.tilled:
+            screen_x = (tx * self.tmx_data.tilewidth - offset.x) * zoom
+            screen_y = (ty * self.tmx_data.tileheight - offset.y) * zoom
+            self.display_surface.blit(image, (round(screen_x), round(screen_y)))
+
+    def get_target_tile(self):
+        tw,th = self.tmx_data.tilewidth, self.tmx_data.tileheight
+        x,y = self.player.hitbox.center
+
+        offsets = {'up': (0,-1), 'down': (0,1), 'left': (-1,0), 'right': (1,0)}
+        dx,dy = offsets[self.player.status]
+
+        return int(x // tw) + dx, int(y // th) + dy
+
+    def hoe(self):
+        tx,ty = self.get_target_tile()
+        return self.till_layer(tx,ty)
 
     def draw_map(self):
 
@@ -175,6 +233,7 @@ class Level:
 
         # drawing tiles with camera offset
         self.draw_map()
+        self.draw_tilled()
 
         self.all_sprites.draw(self.display_surface)
 

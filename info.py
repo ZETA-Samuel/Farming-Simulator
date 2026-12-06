@@ -9,6 +9,8 @@ class Panel:
         self.active = 1
         self.screen = screen
 
+        x,y = 85,85
+
         self.inventory = inventory
 
         self.font = pygame.font.SysFont('Arial',28)
@@ -17,26 +19,25 @@ class Panel:
 
         panel_dir = Path(__file__).resolve().parent / "animation" / "panel"
 
-
+        def load(name):
+            img = pygame.image.load(str(panel_dir / name)).convert_alpha()
+            return pygame.transform.scale(img,(x,y))
 
         self.panel = {
-            'character': pygame.image.load(str(panel_dir / "character.png")).convert_alpha(),
-            'Wheat Seeds': pygame.image.load(str(panel_dir / "wheat.png")).convert_alpha(),
-            'Tomato Seeds': pygame.image.load(str(panel_dir / "tomato.png")).convert_alpha(),
+            'character': pygame.transform.scale(pygame.image.load(str(panel_dir / "character.png")).convert_alpha(),(x,y)),
+            'Wheat Seeds': pygame.transform.scale(pygame.image.load(str(panel_dir / "wheat.png")).convert_alpha(),(x,y)),
+            'Tomato Seeds': pygame.transform.scale(pygame.image.load(str(panel_dir / "tomato.png")).convert_alpha(),(x,y)),
         }
 
-        self.coin_icon = pygame.image.load(str(panel_dir / "coin.png")).convert_alpha()
-        self.purse_icon = pygame.image.load(str(panel_dir / "purse.png")).convert_alpha()
-        self.book_icon = pygame.image.load(str(panel_dir / "book.png")).convert_alpha()
-        self.water_icon = pygame.image.load(str(panel_dir / "water.png")).convert_alpha()
+        self.coin_icon = load("coin.png")
+        self.purse_icon = pygame.transform.scale(pygame.image.load(str(panel_dir / "purse.png")).convert_alpha(),(x+50,y+50))
+        self.book_icon = load("book.png")
+        self.water_icon = load("water.png")
 
+
+        # creating their rects :>
         self.purse_rect = self.purse_icon.get_rect(topleft=(20,20))
-        self.book_rect = self.book_icon.get_rect(topright=(self.screen.get_width() - 20, 20))
-
-
-        # increasing their sizes :>
-        self.purse_icon = pygame.transform.scale(self.purse_icon,(115,115))
-        self.book_icon = pygame.transform.scale(self.book_icon,(115,115))
+        self.book_rect = self.book_icon.get_rect(topright=(self.screen.get_width() - 20,20))
 
         # help window
         self.help_open = False
@@ -114,8 +115,8 @@ class Panel:
 
             self.screen.blit(self.water_icon, (x,y))
 
-            if self.help_open:
-                self.draw_help()
+        if self.help_open:
+            self.draw_help()
 
     def draw_help(self):
 
