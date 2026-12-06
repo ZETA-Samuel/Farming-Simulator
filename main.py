@@ -18,7 +18,10 @@ class Game:
         self.clock = pygame.time.Clock()
         self.level = Level()
         self.player = self.level.player
-        self.panel = Panel(self.screen)
+        self.inventory = self.level.inventory
+        self.panel = Panel(self.screen,self.inventory)
+
+        self.shop_active = False
 
         self.camera = self.level.all_sprites
 
@@ -31,7 +34,7 @@ class Game:
                 if event.type == pygame.QUIT:
                     return
 
-                if event.type == pygame.KEYDOWN:
+                if event.type == pygame.KEYDOWN and not self.level.shop_open:
 
                     if event.key == pygame.K_q:
                         self.tools.selected_tool = 'axe'
@@ -53,7 +56,6 @@ class Game:
             self.level.run(dt)
             self.tools.update(dt)
             self.tools.draw(self.screen,self.camera.offset)
-            self.panel.update()
             self.panel.draw()
             pygame.display.flip()
             await asyncio.sleep(0)

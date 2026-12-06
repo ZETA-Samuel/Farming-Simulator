@@ -26,14 +26,15 @@ class Inventory:
     def has_coins(self, amount):
         return isinstance(amount, int) and not isinstance(amount, bool) and amount >= 0 and self.coins >= amount
 
-    def buy(self,item,price):
+    def buy(self,item,price,quantity=1):
         if not isinstance(price, int) or isinstance(price, bool) or price < 0:
             return False
-        if not self.has_coins(price):
+        
+        if not self.has_coins(price * quantity):
             return False
 
-        self.coins -= price
-        self.add_item(item)
+        self.coins -= price * quantity
+        self.add_item(item, quantity)
         return True
 
     def has_items(self, item, quantity=1):

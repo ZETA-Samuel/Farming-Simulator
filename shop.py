@@ -50,8 +50,11 @@ class Shop:
                         item["name"],
                         item["price"])
 
+                    if success:
+                        self.message = f'Bought {item["name"]}!'
+
                     if not success:
-                        print("Not enough coins!")
+                        self.message = f"Not enough coins!"
 
                     break
 
