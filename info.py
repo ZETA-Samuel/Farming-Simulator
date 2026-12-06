@@ -31,7 +31,7 @@ class Panel:
 
         self.coin_icon = load("coin.png")
         self.purse_icon = pygame.transform.scale(pygame.image.load(str(panel_dir / "purse.png")).convert_alpha(),(x+50,y+50))
-        self.book_icon = load("book.png")
+        self.book_icon = pygame.transform.scale(pygame.image.load(str(panel_dir / "book.png")).convert_alpha(),(x+60,y+60))
         self.water_icon = load("water.png")
 
 
@@ -48,10 +48,10 @@ class Panel:
         self.help_lines = [
             "W / A / S / D or arrow keys - move",
             "Q - swing axe",
-            "E - swing hoe",
-            "P - open shop (when near one)",
-            "Z - show / hide your info bar",
-            "Esc - close shop or this window",
+            "E - swing hoe (or open the shop when near it)",
+            "1 / 2 - choose wheat or tomato seeds",
+            "F - plant a seed    G - harvest a grown crop",
+            "Z - show / hide your info bar    Esc - close windows",
             "",
             "Buy seeds at the shop and grow crops to sell them and earn coins.",
         ]

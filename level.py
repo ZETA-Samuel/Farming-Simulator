@@ -38,6 +38,8 @@ class Level:
         self.selected_seed = 'Wheat Seeds'
         self.setup_farmable()
 
+        self.small_font = pygame.font.Font(None, 22)
+
         self.setup()
         self.setup_interactions()
 
@@ -136,6 +138,27 @@ class Level:
             screen_y = ((ty + 1) * th - offset.y) * zoom - image.get_height()
             self.display_surface.blit(image,(round(screen_x),round(screen_y)))
 
+            # centered over the tile, just above the sprite
+            center_x = round(screen_x + tw * zoom / 2)
+
+            if not plant.grown:
+                bar_w, bar_h = round(tw * zoom * 0.7), 8
+                bar = pygame.Rect(0,0, bar_w,bar_h)
+                bar.midbottom = (center_x, round(screen_y) - 4)
+
+                pygame.draw.rect(self.display_surface, (30,30,30), bar, border_radius=3)
+                fill = bar.copy()
+                fill.width = round(bar_w * plant.progress)
+                if fill.width > 0:
+                    pygame.draw.rect(self.display_surface, (90,200,90), fill, border_radius=3)
+                pygame.draw.rect(self.display_surface, (240,240,240), bar, 1, border_radius=3)
+            else:
+                label = self.small_font.render("G",True,(30,30,30))
+                badge = label.get_rect().inflate(14,8)
+                badge.midbottom = (center_x, round(screen_y) - 4)
+                pygame.draw.rect(self.display_surface, (255,220,70), badge, border_radius=5)
+                self.display_surface.blit(label, label.get_rect(center=badge.center))
+
     def till_layer(self, tx, ty):
         if (tx,ty) in self.farmable and (tx,ty) not in self.tilled:
             self.tilled.add((tx,ty))
@@ -189,6 +212,17 @@ class Level:
 
         # outline
         pygame.draw.rect(self.display_surface,(255,255,255), rect,2)
+
+    def harvest(self):
+        pos = self.get_target_tile()
+        plant = self.plants.get(pos)
+
+        if plant is None or not plant.grown:
+            return False
+
+        self.inventory.add_item(plant.data['crop'])
+        del self.plants[pos]
+        return True
 
     def get_target_tile(self):
         tw,th = self.tmx_data.tilewidth, self.tmx_data.tileheight
@@ -286,6 +320,8 @@ class Level:
                 self.selected_seed = 'Tomato Seeds'
             if event.key == pygame.K_f:
                 self.plant_seed()
+            if event.key == pygame.K_g:
+                self.harvest()
 
     # def draw_interaction(self):
 

@@ -5,7 +5,7 @@ CROPS = {
     'Tomato Seeds': {'crop':'Tomato', 'first_id': 7, 'stages': 4},
 }
 
-GROW_TIME = 12
+GROW_TIME = 60
 
 class Plant:
     def __init__(self,seed_name):
@@ -19,7 +19,7 @@ class Plant:
         return min(last, int(self.age / (GROW_TIME / last)))
 
     @property
-    def progess(self):
+    def progress(self):
         return min(1.0,self.age / GROW_TIME)
 
     @property

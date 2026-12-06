@@ -5,8 +5,16 @@ Currently the game is a 2D isometric game where you can move and access the shop
 
 I made this game because making an Isometric game was a dream of mine and games like HayDay really caught my attention. 
 
+# WEEK 7 addition
+What did I add in Week 7?
+Ans: I added the core mechanics of the game in week 7 such as planting, tilling, growing the crops and much more.
+
+The game finally reflects its glory of farming. You can buy, grow and sell crops. Some mechanics are still underdevelopment and will be added in future iteration of this game. Till then! ( pun intended :> )
+
 ## screenshot of the game:
 ![Farm game photo](images/farm.png)
+![Farm updated photo](images/farm_2.png)
+
 
 ## Run on Web Browser
 
@@ -41,3 +49,23 @@ The shop opens with **E** when you are near the chicken coop. Buy items on the
 left; click **Sell** beside an item in your inventory to sell one unit. Wheat
 crops sell for 10 coins, tomatoes for 20, and seeds can be sold back at a lower
 price. A sell button appears when that item is in your inventory.
+
+
+## HOW TO PLAY (updated)
+W / A / S / D or arrow keys - move
+Q - swing axe
+E - swing hoe (or open the shop when near it)
+1 / 2 - choose wheat or tomato seeds
+F - plant a seed    G - harvest a grown crop
+Z - show / hide your info bar    Esc - close windows
+
+Buy seeds at the shop and grow crops to sell them and earn coins.
+
+## NOTE
+You can access 'how to play' directly from game by clicking on the book icon
+
+## Any additional features looking for?
+I will continue making this game and make a polished version very soon!
+
+# Use of AI?
+Though I hate to admit, features like dynamically changing the grass tile to tilled dirt required in-depth documentation on py.tmx which was really hard to find. But I assure you, usage of was kept as minimum as possible for this project.
