@@ -34,6 +34,10 @@ class Game:
                 if event.type == pygame.QUIT:
                     return
 
+                self.panel.handle_event(event)
+                if self.panel.help_open:
+                    continue
+
                 if event.type == pygame.KEYDOWN and not self.level.shop_open:
 
                     if event.key == pygame.K_q:
@@ -53,6 +57,8 @@ class Game:
                 self.level.input(event)
 
             dt = self.clock.tick(60) / 1000
+            if self.panel.help_open:
+                dt = 0
             self.level.run(dt)
             self.tools.update(dt)
             self.tools.draw(self.screen,self.camera.offset)

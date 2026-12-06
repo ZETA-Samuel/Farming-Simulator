@@ -91,7 +91,7 @@ class Tools:
 
     def draw(self,screen,offset):
 
-        if not self.is_using:
+        if not self.is_using or self.player.moving:
             return
 
         image = self.image
