@@ -19,6 +19,7 @@ class Tools:
         self.frame_status = 'left'
 
         self.is_using = False
+        self.facing_right = False
 
         self.animations = {
             'axe': {
@@ -58,6 +59,12 @@ class Tools:
     def use_tool(self):
 
         if not self.is_using:
+            if self.player.status == 'right':
+                self.facing_right = True
+            elif self.player.status == 'left':
+                self.facing_right = False
+            # rn up/down have the last horizontal side
+
             self.is_using = True
             self.frame_index = 0
             self.image = self.animations[self.selected_tool][self.frame_status][0]
@@ -72,7 +79,7 @@ class Tools:
 
         self.frame_index += self.frame_speed * dt
 
-        if self.frame_index > len(frames):
+        if self.frame_index >= len(frames):
             self.frame_index = 0
             self.is_using = False
             return
@@ -87,17 +94,26 @@ class Tools:
         if not self.is_using:
             return
 
+        image = self.image
+        if self.facing_right:
+            image = pygame.transform.flip(image,True,False)
+
+        rect = image.get_rect()
+        if self.facing_right:
+            rect.midleft = self.player.rect.midright
+        else:
+            rect.midright = self.player.rect.midleft
         # positioning axe relative to the player
-        self.rect.midleft = self.player.rect.midleft
+
 
         # camera offset
         zoom = self.camera.zoom
         offset = self.camera.offset 
 
-        screen_x = (self.rect.centerx - offset.x) * zoom
-        screen_y = (self.rect.centery - offset.y) * zoom
+        screen_x = (rect.centerx - offset.x) * zoom
+        screen_y = (rect.centery - offset.y) * zoom
 
-        scaled_image = pygame.transform.scale(self.image,(round(self.image.get_width() * zoom), round(self.image.get_height() * zoom)))
+        scaled_image = pygame.transform.scale(image,(round(image.get_width() * zoom), round(image.get_height() * zoom)))
 
         scaled_rect = scaled_image.get_rect(center=(round(screen_x),round(screen_y)))
 
